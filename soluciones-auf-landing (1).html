@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Soluciones AUF — El backstage del fútbol uruguayo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Archivo+Black&family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --grass:#0B3D2E;
+    --grass-deep:#072218;
+    --chalk:#F4F1EA;
+    --chalk-dim:#E8E3D6;
+    --signal:#FF5A1F;
+    --signal-deep:#D9430E;
+    --night:#0F1B2D;
+    --night-deep:#070D18;
+    --yellow:#F5D547;
+    --red-card:#E5383B;
+    --line:rgba(244,241,234,.18);
+    --line-strong:rgba(244,241,234,.4);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Inter',sans-serif;
+    background:var(--chalk);
+    color:var(--night);
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+  }
+
+  /* ============ NOISE OVERLAY ============ */
+  body::before{
+    content:'';
+    position:fixed;inset:0;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    pointer-events:none;
+    z-index:1000;
+    opacity:.5;
+    mix-blend-mode:multiply;
+  }
+
+  /* ============ TYPOGRAPHY ============ */
+  .display{font-family:'Bebas Neue',sans-serif;letter-spacing:.01em;line-height:.88}
+  .editorial{font-family:'Fraunces',serif;font-weight:600;line-height:1.05}
+  .mono{font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.12em;font-size:.72rem}
+  .kicker{font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.2em;font-size:.7rem;font-weight:500}
+
+  /* ============ LAYOUT HELPERS ============ */
+  section{padding:120px 6vw;position:relative}
+  .container{max-width:1280px;margin:0 auto}
+  .grid{display:grid;gap:32px}
+  .tag{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:6px 14px;
+    border:1px solid currentColor;
+    border-radius:999px;
+    font-family:'DM Mono',monospace;font-size:.68rem;text-transform:uppercase;letter-spacing:.18em;
+  }
+  .tag::before{
+    content:'';width:6px;height:6px;border-radius:50%;background:currentColor;
+  }
+
+  /* ============ HERO ============ */
+  .hero{
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse at 20% 30%, rgba(255,90,31,.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 70%, rgba(11,61,46,.4) 0%, transparent 50%),
+      linear-gradient(180deg, var(--night-deep) 0%, var(--night) 100%);
+    color:var(--chalk);
+    padding:60px 6vw 80px;
+    display:flex;flex-direction:column;justify-content:space-between;
+    position:relative;overflow:hidden;
+  }
+  .hero-grid{
+    position:absolute;inset:0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:80px 80px;
+    opacity:.4;
+    mask-image:radial-gradient(ellipse at center, black 30%, transparent 80%);
+  }
+  .hero-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2;flex-wrap:wrap;gap:20px}
+  .logo{
+    display:flex;align-items:center;gap:12px;
+    font-family:'Archivo Black',sans-serif;font-size:1.05rem;letter-spacing:.02em;
+  }
+  .logo-mark{
+    width:38px;height:38px;border-radius:50%;
+    background:var(--signal);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--night-deep);
+    box-shadow:0 0 0 4px var(--night-deep), 0 0 0 5px var(--signal);
+  }
+  .hero-meta{display:flex;gap:24px;flex-wrap:wrap;font-family:'DM Mono',monospace;font-size:.7rem;text-transform:uppercase;letter-spacing:.16em;opacity:.7}
+
+  .hero-main{position:relative;z-index:2;margin:auto 0}
+  .hero-kicker{color:var(--signal);margin-bottom:32px;display:flex;align-items:center;gap:16px}
+  .hero-kicker .line-deco{width:60px;height:1px;background:var(--signal)}
+  .hero-title{
+    font-size:clamp(3.5rem, 11vw, 11rem);
+    font-family:'Bebas Neue',sans-serif;
+    line-height:.85;
+    margin-bottom:32px;
+  }
+  .hero-title .accent{color:var(--signal);font-style:italic;font-family:'Fraunces',serif;font-weight:900;text-transform:none}
+  .hero-title .stroke{
+    -webkit-text-stroke:2px var(--chalk);
+    color:transparent;
+  }
+  .hero-sub{
+    font-family:'Fraunces',serif;font-style:italic;font-weight:400;
+    font-size:clamp(1.1rem,2vw,1.5rem);
+    max-width:680px;line-height:1.4;
+    color:var(--chalk-dim);
+    margin-bottom:48px;
+  }
+  .hero-bottom{
+    display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));
+    gap:32px;
+    border-top:1px solid var(--line);
+    padding-top:32px;
+    position:relative;z-index:2;
+  }
+  .hero-stat .num{font-family:'Bebas Neue',sans-serif;font-size:2.6rem;line-height:1;color:var(--signal);margin-bottom:6px}
+  .hero-stat .label{font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.14em;font-size:.68rem;opacity:.7;line-height:1.5}
+
+  .scroll-hint{
+    position:absolute;bottom:24px;left:50%;transform:translateX(-50%);
+    font-family:'DM Mono',monospace;font-size:.6rem;text-transform:uppercase;letter-spacing:.3em;
+    color:var(--chalk);opacity:.5;
+    animation:bounce 2s infinite;
+    z-index:3;
+  }
+  @keyframes bounce{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,8px)}}
+
+  /* Stadium silhouette decorative */
+  .stadium-deco{
+    position:absolute;bottom:0;left:0;right:0;height:140px;
+    background:linear-gradient(180deg, transparent 0%, rgba(11,61,46,.3) 100%);
+    z-index:1;
+  }
+  .stadium-deco svg{position:absolute;bottom:0;width:100%;height:100%;opacity:.18}
+
+  /* ============ MARQUEE ============ */
+  .marquee{
+    background:var(--night-deep);color:var(--chalk);
+    padding:18px 0;
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    overflow:hidden;
+    position:relative;
+  }
+  .marquee-track{
+    display:flex;gap:48px;
+    animation:scroll 40s linear infinite;
+    white-space:nowrap;
+  }
+  .marquee-item{
+    font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:.04em;
+    display:flex;align-items:center;gap:48px;
+  }
+  .marquee-item::after{content:'●';color:var(--signal);font-size:.6rem}
+  @keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  /* ============ PROBLEMA SECTION ============ */
+  .problema{background:var(--chalk);position:relative;overflow:hidden}
+  .problema::before{
+    content:'01';
+    position:absolute;top:60px;right:6vw;
+    font-family:'Archivo Black',sans-serif;font-size:18rem;line-height:.8;
+    color:var(--night);opacity:.04;pointer-events:none;
+  }
+  .section-head{
+    display:flex;align-items:baseline;gap:24px;flex-wrap:wrap;
+    margin-bottom:60px;padding-bottom:24px;
+    border-bottom:1px solid rgba(15,27,45,.15);
+  }
+  .section-num{font-family:'DM Mono',monospace;font-size:.8rem;color:var(--signal);letter-spacing:.2em}
+  .section-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,6vw,5rem);line-height:.9;color:var(--night)}
+  .section-meta{margin-left:auto;font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;opacity:.5}
+
+  .problema-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:60px;align-items:start}
+  @media(max-width:880px){.problema-grid{grid-template-columns:1fr}}
+
+  .problema-statement{
+    font-family:'Fraunces',serif;font-weight:600;
+    font-size:clamp(1.4rem,2.5vw,2.1rem);
+    line-height:1.25;color:var(--night);
+    position:relative;padding-left:32px;
+  }
+  .problema-statement::before{
+    content:'';position:absolute;left:0;top:14px;bottom:14px;width:4px;background:var(--signal);
+  }
+  .problema-statement em{
+    background:linear-gradient(180deg,transparent 60%, rgba(255,90,31,.25) 60%);
+    font-style:normal;
+  }
+
+  .tweet-card{
+    background:var(--night-deep);color:var(--chalk);
+    border-radius:18px;padding:28px;
+    border:1px solid var(--line);
+    box-shadow:0 30px 60px -20px rgba(15,27,45,.4);
+    position:relative;
+  }
+  .tweet-head{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .tweet-avatar{width:42px;height:42px;border-radius:50%;background:var(--signal);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue';color:var(--night-deep);font-size:1.3rem}
+  .tweet-user{font-weight:600;font-size:.92rem}
+  .tweet-handle{font-size:.78rem;opacity:.6}
+  .tweet-body{font-size:.95rem;line-height:1.5;margin-bottom:18px}
+  .tweet-meta{display:flex;gap:16px;font-size:.72rem;opacity:.5;border-top:1px solid var(--line);padding-top:14px;font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.1em}
+
+  /* ============ RESEARCH SECTION ============ */
+  .research{
+    background:var(--night);color:var(--chalk);
+    position:relative;overflow:hidden;
+  }
+  .research::before{
+    content:'02';
+    position:absolute;top:60px;right:6vw;
+    font-family:'Archivo Black',sans-serif;font-size:18rem;line-height:.8;
+    color:var(--chalk);opacity:.04;pointer-events:none;
+  }
+  .research .section-head{border-bottom-color:var(--line)}
+  .research .section-title{color:var(--chalk)}
+
+  .research-quote{
+    font-family:'Fraunces',serif;font-style:italic;font-weight:400;
+    font-size:clamp(1.6rem,3vw,2.4rem);
+    line-height:1.3;max-width:1000px;
+    margin-bottom:80px;color:var(--chalk-dim);
+  }
+  .research-quote::before{content:'"';color:var(--signal);font-size:5rem;line-height:0;vertical-align:-.25em;margin-right:8px}
+
+  .research-cols{display:grid;grid-template-columns:1fr 1fr;gap:60px;margin-bottom:80px}
+  @media(max-width:880px){.research-cols{grid-template-columns:1fr}}
+  .research-col p{font-size:1rem;line-height:1.7;color:var(--chalk-dim);margin-bottom:18px}
+  .research-col p strong{color:var(--signal);font-weight:600}
+  .col-label{color:var(--signal);margin-bottom:20px}
+
+  .findings{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  .finding{
+    background:var(--night);padding:32px 28px;
+    transition:background .3s;
+    position:relative;
+  }
+  .finding:hover{background:var(--night-deep)}
+  .finding-num{font-family:'DM Mono',monospace;font-size:.7rem;color:var(--signal);letter-spacing:.2em;margin-bottom:14px;display:block}
+  .finding-text{font-family:'Fraunces',serif;font-size:1.05rem;line-height:1.4;font-weight:500}
+
+  /* ============ CITAS ============ */
+  .citas{background:var(--grass-deep);color:var(--chalk);padding:140px 6vw}
+  .citas-title{
+    font-family:'Bebas Neue';font-size:clamp(2.5rem,6vw,5rem);
+    line-height:.9;margin-bottom:8px;
+  }
+  .citas-sub{font-family:'Fraunces',serif;font-style:italic;font-size:1.1rem;color:var(--chalk-dim);margin-bottom:60px}
+  .cita-list{display:flex;flex-direction:column;gap:24px}
+  .cita{
+    font-family:'Fraunces',serif;font-style:italic;font-weight:400;
+    font-size:clamp(1.3rem,2.6vw,2.2rem);
+    line-height:1.3;
+    padding:24px 0;
+    border-bottom:1px dashed var(--line-strong);
+    display:flex;align-items:baseline;gap:24px;
+  }
+  .cita-num{
+    font-family:'DM Mono',monospace;font-style:normal;font-size:.75rem;
+    color:var(--signal);min-width:60px;letter-spacing:.2em;
+    padding-top:8px;
+  }
+  .cita-text::before{content:'"';color:var(--signal);margin-right:4px}
+  .cita-text::after{content:'"';color:var(--signal);margin-left:4px}
+
+  /* ============ METODOLOGÍA ============ */
+  .metodo{background:var(--chalk);padding:140px 6vw;position:relative}
+  .metodo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:2px;background:rgba(15,27,45,.12);border:1px solid rgba(15,27,45,.12)}
+  .metodo-card{background:var(--chalk);padding:36px 28px;transition:all .3s;position:relative}
+  .metodo-card:hover{background:var(--night);color:var(--chalk)}
+  .metodo-card:hover .metodo-icon{background:var(--signal);color:var(--night-deep)}
+  .metodo-icon{
+    width:48px;height:48px;border-radius:12px;
+    background:var(--night);color:var(--chalk);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Bebas Neue';font-size:1.4rem;
+    margin-bottom:24px;transition:all .3s;
+  }
+  .metodo-title{font-family:'Fraunces',serif;font-weight:600;font-size:1.15rem;line-height:1.3;margin-bottom:8px}
+
+  /* ============ BENCHMARK ============ */
+  .benchmark{background:var(--night-deep);color:var(--chalk);padding:140px 6vw;position:relative;overflow:hidden}
+  .benchmark::before{
+    content:'03';
+    position:absolute;top:60px;right:6vw;
+    font-family:'Archivo Black',sans-serif;font-size:18rem;line-height:.8;
+    color:var(--chalk);opacity:.04;pointer-events:none;
+  }
+  .benchmark .section-head{border-bottom-color:var(--line)}
+  .benchmark .section-title{color:var(--chalk)}
+
+  .apps-row{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-bottom:100px}
+  @media(max-width:880px){.apps-row{grid-template-columns:1fr}}
+  .app-card{
+    background:var(--night);border:1px solid var(--line);
+    border-radius:18px;padding:36px 28px;
+    position:relative;transition:all .4s;
+  }
+  .app-card:hover{transform:translateY(-6px);border-color:var(--signal);box-shadow:0 30px 60px -20px rgba(255,90,31,.3)}
+  .app-logo{
+    width:64px;height:64px;border-radius:16px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Archivo Black';font-size:1.1rem;
+    margin-bottom:20px;
+  }
+  .app-logo.fubb{background:linear-gradient(135deg,#0a2a4d,#1656a8);color:var(--yellow)}
+  .app-logo.comet{background:#2c3640;color:#1a9ed9}
+  .app-logo.wpp{background:#25D366;color:#fff}
+  .app-name{font-family:'Bebas Neue';font-size:1.8rem;letter-spacing:.02em;margin-bottom:12px}
+  .app-desc{font-size:.92rem;line-height:1.55;color:var(--chalk-dim);margin-bottom:24px}
+  .app-tag{
+    display:inline-block;padding:4px 10px;border-radius:6px;
+    background:rgba(255,90,31,.15);color:var(--signal);
+    font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;
+  }
+
+  .compare-block{margin-bottom:80px}
+  .compare-head{display:flex;align-items:baseline;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+  .compare-axis{
+    font-family:'Bebas Neue';font-size:2rem;letter-spacing:.02em;
+  }
+  .compare-axis em{color:var(--signal);font-style:italic;font-family:'Fraunces',serif;font-weight:600}
+  .compare-desc{font-size:.9rem;color:var(--chalk-dim);max-width:600px}
+
+  .compare-table{
+    width:100%;border-collapse:collapse;
+    background:var(--night);border:1px solid var(--line);
+    font-size:.92rem;
+  }
+  .compare-table th,.compare-table td{
+    padding:18px 20px;text-align:left;
+    border-bottom:1px solid var(--line);
+    vertical-align:top;
+  }
+  .compare-table th{
+    background:var(--night-deep);
+    font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.12em;
+    font-size:.7rem;font-weight:500;color:var(--chalk-dim);
+  }
+  .compare-table th:first-child{width:30%}
+  .compare-table tr:last-child td{border-bottom:none}
+  .compare-table .row-label{
+    font-family:'Fraunces',serif;font-weight:600;color:var(--chalk);
+    background:rgba(255,90,31,.08);
+  }
+  .cell-status{display:inline-flex;align-items:center;gap:8px;font-family:'DM Mono',monospace;font-size:.65rem;text-transform:uppercase;letter-spacing:.14em;margin-bottom:6px}
+  .dot{width:8px;height:8px;border-radius:50%}
+  .dot-good{background:#4ade80}
+  .dot-warn{background:var(--yellow)}
+  .dot-bad{background:var(--red-card)}
+
+  /* ============ CONCLUSIONES ============ */
+  .conclusiones{background:var(--grass);color:var(--chalk);padding:140px 6vw;position:relative;overflow:hidden}
+  .conc-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:40px}
+  @media(max-width:780px){.conc-grid{grid-template-columns:1fr}}
+  .conc-col{}
+  .conc-app{
+    background:rgba(244,241,234,.06);
+    border:1px solid var(--line-strong);
+    border-radius:14px;
+    padding:28px 24px;margin-bottom:16px;
+  }
+  .conc-app-name{font-family:'Bebas Neue';font-size:1.4rem;margin-bottom:14px;letter-spacing:.03em;display:flex;align-items:center;gap:10px}
+  .conc-app-name::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--signal)}
+  .conc-row{display:flex;gap:14px;margin-bottom:10px;align-items:baseline}
+  .conc-label{
+    font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;
+    min-width:80px;color:var(--yellow);
+  }
+  .conc-text{font-size:.95rem;line-height:1.45;color:var(--chalk-dim)}
+
+  /* ============ STAKEHOLDERS MAP ============ */
+  .stakeholders{background:var(--chalk);padding:140px 6vw;position:relative;overflow:hidden}
+  .stakeholders::before{
+    content:'04';
+    position:absolute;top:60px;right:6vw;
+    font-family:'Archivo Black',sans-serif;font-size:18rem;line-height:.8;
+    color:var(--night);opacity:.04;pointer-events:none;
+  }
+  .stake-intro{font-family:'Fraunces',serif;font-style:italic;font-size:1.2rem;line-height:1.45;color:var(--night);max-width:780px;margin-bottom:60px}
+
+  .stake-map{
+    background:var(--night-deep);color:var(--chalk);
+    border-radius:24px;padding:60px 40px;
+    position:relative;overflow:hidden;
+    margin-bottom:60px;
+  }
+  .stake-map::before{
+    content:'';position:absolute;inset:0;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:40px 40px;opacity:.5;
+    mask-image:radial-gradient(ellipse at center,black 30%,transparent 80%);
+  }
+  .stake-map-title{font-family:'Bebas Neue';font-size:1.6rem;letter-spacing:.04em;margin-bottom:8px;position:relative;z-index:2}
+  .stake-map-sub{font-family:'DM Mono',monospace;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--signal);margin-bottom:40px;position:relative;z-index:2}
+
+  .stake-nodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;position:relative;z-index:2}
+  .node{
+    padding:16px 18px;border-radius:10px;
+    font-family:'Bebas Neue';font-size:1.05rem;letter-spacing:.04em;text-align:center;
+    position:relative;
+  }
+  .node-conmebol{background:#0d9488;color:#fff}
+  .node-jefes{background:var(--signal);color:var(--night-deep)}
+  .node-omtv{background:var(--yellow);color:var(--night-deep)}
+  .node-arbitros{background:#ec4899;color:#fff}
+  .node-medios{background:#8b5cf6;color:#fff}
+  .node-delegados{background:#84cc16;color:var(--night-deep)}
+
+  .stake-flow{
+    margin-top:32px;
+    padding:24px;border-top:1px dashed var(--line-strong);
+    font-family:'DM Mono',monospace;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--chalk-dim);line-height:1.7;position:relative;z-index:2;
+  }
+  .stake-flow strong{color:var(--signal)}
+
+  /* impact cards */
+  .impact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+  .impact-card{
+    background:var(--night);color:var(--chalk);
+    border-radius:14px;padding:28px 24px;
+    border-left:4px solid var(--signal);
+  }
+  .impact-actor{font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;color:var(--signal);margin-bottom:10px}
+  .impact-pain{font-family:'Fraunces',serif;font-size:1.02rem;line-height:1.4;font-weight:500}
+
+  /* ============ PROTOPERSONAS ============ */
+  .personas{background:var(--night);color:var(--chalk);padding:140px 6vw 100px;position:relative;overflow:hidden}
+  .personas::before{
+    content:'05';
+    position:absolute;top:60px;right:6vw;
+    font-family:'Archivo Black',sans-serif;font-size:18rem;line-height:.8;
+    color:var(--chalk);opacity:.04;pointer-events:none;
+  }
+  .personas .section-head{border-bottom-color:var(--line)}
+  .personas .section-title{color:var(--chalk)}
+  .personas-intro{font-family:'Fraunces',serif;font-style:italic;font-size:1.2rem;line-height:1.45;color:var(--chalk-dim);max-width:780px;margin-bottom:60px}
+
+  .persona{
+    display:grid;grid-template-columns:1fr 2fr;gap:40px;
+    padding:48px 0;border-top:1px solid var(--line);
+    align-items:start;
+  }
+  @media(max-width:880px){.persona{grid-template-columns:1fr;gap:24px}}
+  .persona:first-of-type{border-top:none}
+
+  .persona-id{position:sticky;top:24px}
+  .persona-role{
+    font-family:'DM Mono',monospace;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--signal);margin-bottom:12px;display:block;
+  }
+  .persona-name{
+    font-family:'Bebas Neue';font-size:clamp(2rem,4.5vw,3.5rem);
+    line-height:.95;letter-spacing:.02em;margin-bottom:16px;
+  }
+  .persona-name em{color:var(--signal);font-style:italic;font-family:'Fraunces',serif;font-weight:600;text-transform:none}
+  .persona-data{
+    font-family:'DM Mono',monospace;font-size:.78rem;line-height:1.9;
+    color:var(--chalk-dim);
+    padding:18px;border:1px solid var(--line);border-radius:10px;
+    background:rgba(244,241,234,.03);
+  }
+  .persona-data span{color:var(--signal)}
+
+  .persona-body{}
+  .persona-block{margin-bottom:28px}
+  .block-label{
+    font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--signal);margin-bottom:10px;display:block;
+  }
+  .block-text{font-family:'Fraunces',serif;font-size:1.05rem;line-height:1.55;font-weight:400;color:var(--chalk-dim)}
+  .block-text.goal{font-size:1.3rem;font-weight:500;font-style:italic;color:var(--chalk)}
+
+  .frustration-list{list-style:none;display:flex;flex-direction:column;gap:10px}
+  .frustration-list li{
+    padding-left:24px;position:relative;
+    font-size:.95rem;line-height:1.5;color:var(--chalk-dim);
+  }
+  .frustration-list li::before{
+    content:'×';position:absolute;left:0;top:-2px;
+    color:var(--red-card);font-weight:bold;font-size:1.2rem;
+  }
+
+  .stats-row{display:flex;gap:24px;margin-top:20px;flex-wrap:wrap}
+  .stat-bar{flex:1;min-width:140px}
+  .stat-bar-label{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--chalk-dim);margin-bottom:6px}
+  .stat-bar-track{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+  .stat-bar-fill{height:100%;background:var(--signal);border-radius:3px}
+
+  .apps-used{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .app-chip{
+    padding:6px 12px;border-radius:6px;
+    background:rgba(244,241,234,.08);
+    font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;
+  }
+
+  /* ============ CLOSING ============ */
+  .closing{
+    background:linear-gradient(180deg, var(--signal) 0%, var(--signal-deep) 100%);
+    color:var(--night-deep);
+    padding:160px 6vw 100px;
+    position:relative;overflow:hidden;
+  }
+  .closing::before{
+    content:'';position:absolute;inset:0;
+    background-image:linear-gradient(rgba(15,27,45,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(15,27,45,.08) 1px,transparent 1px);
+    background-size:60px 60px;
+    mask-image:radial-gradient(ellipse at center,black 30%,transparent 80%);
+  }
+  .closing-content{position:relative;z-index:2;text-align:center;max-width:1000px;margin:0 auto}
+  .closing-kicker{font-family:'DM Mono',monospace;font-size:.75rem;letter-spacing:.3em;text-transform:uppercase;margin-bottom:32px;color:var(--night-deep);opacity:.7}
+  .closing-title{
+    font-family:'Bebas Neue';font-size:clamp(3rem,9vw,8rem);
+    line-height:.88;margin-bottom:32px;
+  }
+  .closing-title em{font-family:'Fraunces',serif;font-style:italic;font-weight:900;text-transform:none}
+  .closing-sub{font-family:'Fraunces',serif;font-style:italic;font-size:clamp(1.1rem,2vw,1.5rem);line-height:1.4;max-width:680px;margin:0 auto 60px;color:var(--night-deep);opacity:.85}
+
+  .signature{
+    border-top:1px solid rgba(15,27,45,.25);
+    padding-top:32px;margin-top:80px;
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;
+    font-family:'DM Mono',monospace;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;
+    position:relative;z-index:2;
+  }
+
+  /* ============ FADE IN ON SCROLL ============ */
+  .reveal{opacity:0;transform:translateY(40px);transition:all .9s cubic-bezier(.16,1,.3,1)}
+  .reveal.visible{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="stadium-deco">
+    <svg viewBox="0 0 1200 140" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,140 L0,90 L100,80 L200,75 L350,60 L500,50 L600,40 L700,50 L850,60 L1000,75 L1100,80 L1200,90 L1200,140 Z" fill="#0B3D2E"/>
+    </svg>
+  </div>
+
+  <div class="hero-top">
+    <div class="logo">
+      <div class="logo-mark">S</div>
+      <div>SOLUCIONES<br><span style="color:var(--signal)">AUF</span></div>
+    </div>
+    <div class="hero-meta">
+      <span>Caso de estudio · 2026</span>
+      <span>UX / UI Research</span>
+      <span>Montevideo · UY</span>
+    </div>
+  </div>
+
+  <div class="hero-main">
+    <div class="hero-kicker mono">
+      <span class="line-deco"></span>
+      <span>Un proyecto sobre fútbol uruguayo</span>
+    </div>
+    <h1 class="hero-title">
+      EL BACK<span class="stroke">STAGE</span><br>
+      DEL <span class="accent">deporte</span><br>
+      QUE NO SE VE.
+    </h1>
+    <p class="hero-sub">
+      Detrás de cada partido de AUF hay un teatro nacional manejado con carpetas, PDFs perdidos y audios de WhatsApp de 3 minutos. Esto es una investigación sobre ese caos.
+    </p>
+  </div>
+
+  <div class="hero-bottom">
+    <div class="hero-stat">
+      <div class="num">5</div>
+      <div class="label">Protopersonas<br>identificadas</div>
+    </div>
+    <div class="hero-stat">
+      <div class="num">3</div>
+      <div class="label">Plataformas<br>comparadas</div>
+    </div>
+    <div class="hero-stat">
+      <div class="num">11</div>
+      <div class="label">Titulares por equipo<br>a confirmar pre-partido</div>
+    </div>
+    <div class="hero-stat">
+      <div class="num">∞</div>
+      <div class="label">Mensajes de WhatsApp<br>perdidos en el camino</div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">↓ Scroll para entrar a la cancha</div>
+</section>
+
+<!-- ============ MARQUEE ============ -->
+<div class="marquee">
+  <div class="marquee-track">
+    <span class="marquee-item">WHATSAPP COMO PROTOCOLO</span>
+    <span class="marquee-item">11 TITULARES</span>
+    <span class="marquee-item">PDFs PERDIDOS</span>
+    <span class="marquee-item">AUDIOS DE 3 MINUTOS</span>
+    <span class="marquee-item">ACREDITACIONES INFORMALES</span>
+    <span class="marquee-item">DESORGANIZACIÓN INSTITUCIONAL</span>
+    <span class="marquee-item">WHATSAPP COMO PROTOCOLO</span>
+    <span class="marquee-item">11 TITULARES</span>
+    <span class="marquee-item">PDFs PERDIDOS</span>
+    <span class="marquee-item">AUDIOS DE 3 MINUTOS</span>
+    <span class="marquee-item">ACREDITACIONES INFORMALES</span>
+    <span class="marquee-item">DESORGANIZACIÓN INSTITUCIONAL</span>
+  </div>
+</div>
+
+<!-- ============ PROBLEMA ============ -->
+<section class="problema">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="section-num">01 — DIAGNÓSTICO</span>
+      <h2 class="section-title">El problema.</h2>
+      <span class="section-meta">Punto de partida</span>
+    </div>
+
+    <div class="problema-grid">
+      <div class="reveal">
+        <p class="problema-statement">
+          El fútbol es <em>el deporte que más mueve al Uruguay</em>, pero los procesos de liga previos a cada partido generan <em>falta de profesionalidad, monopolización de la información y estragos a los periodistas</em> para conseguirla.
+        </p>
+        <div style="margin-top:40px;padding:24px;background:var(--night-deep);color:var(--chalk);border-radius:14px;border-left:4px solid var(--signal)">
+          <span class="kicker" style="color:var(--signal);display:block;margin-bottom:12px">El diagnóstico en una línea</span>
+          <p style="font-family:'Fraunces',serif;font-style:italic;font-size:1.15rem;line-height:1.4">
+            Falta de digitalización y optimización de la burocracia pre-partidos en la Asociación Uruguaya de Fútbol.
+          </p>
+        </div>
+      </div>
+
+      <div class="tweet-card reveal">
+        <div class="tweet-head">
+          <div class="tweet-avatar">S</div>
+          <div>
+            <div class="tweet-user">Soluciones AUF</div>
+            <div class="tweet-handle">@SolucionesAUF</div>
+          </div>
+        </div>
+        <div class="tweet-body">
+          El problema se basa en la multicanalidad que existe para la Comunicación Interna a la hora de los partidos a nivel de AUF.
+          <br><br>
+          Dentro de esto tomamos a los Oficiales de Medios, Delegados de Clubes, Jefes de Prensa y Árbitros oficiales de la Asociación Uruguaya de Fútbol.
+        </div>
+        <div class="tweet-meta">
+          <span>12:45 · 23 may 2024</span>
+          <span>1.256 vistas</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RESEARCH ============ -->
+<section class="research">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="section-num">02 — RESEARCH</span>
+      <h2 class="section-title">Investigación<br>de escritorio.</h2>
+      <span class="section-meta">Lectura del contexto</span>
+    </div>
+
+    <p class="research-quote reveal">
+      El ecosistema funciona muchas veces <em>"por contacto"</em> más que por sistemas centralizados. El resultado es un backstage caótico detrás de un espectáculo masivo.
+    </p>
+
+    <div class="research-cols">
+      <div class="research-col reveal">
+        <div class="kicker col-label">El contexto</div>
+        <p>El fútbol es <strong>una de las industrias culturales y deportivas más importantes</strong> de Uruguay. Sin embargo, gran parte de la gestión operativa previa a los partidos todavía depende de procesos manuales, comunicación fragmentada y burocracia tradicional.</p>
+        <p>Esto genera <strong>pérdida de tiempo, falta de profesionalización, monopolización de información, desorganización</strong>, y dificultades para periodistas, delegados y equipos de prensa.</p>
+      </div>
+      <div class="research-col reveal">
+        <div class="kicker col-label">La metáfora</div>
+        <p style="font-family:'Fraunces',serif;font-size:1.3rem;line-height:1.45;font-style:italic">"Un teatro nacional manejado con carpetas, PDFs perdidos y audios de WhatsApp de 3 minutos."</p>
+        <p style="margin-top:24px">Esa fue la imagen que se repitió en cada conversación con actores del ecosistema. Una industria multimillonaria operada como si todavía fuera 1995.</p>
+      </div>
+    </div>
+
+    <div class="kicker reveal" style="color:var(--signal);margin-bottom:24px">Apuntes de campo · 08 hallazgos clave</div>
+    <div class="findings">
+      <div class="finding reveal"><span class="finding-num">01</span><p class="finding-text">La información de horarios, accesos y acreditaciones cambia constantemente.</p></div>
+      <div class="finding reveal"><span class="finding-num">02</span><p class="finding-text">Mucha comunicación sucede únicamente por WhatsApp.</p></div>
+      <div class="finding reveal"><span class="finding-num">03</span><p class="finding-text">Existen múltiples intermediarios para conseguir información básica.</p></div>
+      <div class="finding reveal"><span class="finding-num">04</span><p class="finding-text">Los periodistas dependen de contactos personales.</p></div>
+      <div class="finding reveal"><span class="finding-num">05</span><p class="finding-text">Hay poca centralización de datos oficiales.</p></div>
+      <div class="finding reveal"><span class="finding-num">06</span><p class="finding-text">Algunos procesos siguen realizándose manualmente.</p></div>
+      <div class="finding reveal"><span class="finding-num">07</span><p class="finding-text">La acreditación de prensa puede demorar o depender de respuestas informales.</p></div>
+      <div class="finding reveal"><span class="finding-num">08</span><p class="finding-text">Los clubes pequeños tienen menos infraestructura digital.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CITAS ============ -->
+<section class="citas">
+  <div class="container">
+    <span class="kicker reveal" style="color:var(--signal)">Voces del ecosistema</span>
+    <h2 class="citas-title reveal">Lo que se escucha<br>en el vestuario.</h2>
+    <p class="citas-sub reveal">Citas observadas durante el trabajo de campo.</p>
+
+    <div class="cita-list">
+      <div class="cita reveal">
+        <span class="cita-num">01</span>
+        <span class="cita-text">Mandame mensaje mañana y veo si te puedo conseguir acceso.</span>
+      </div>
+      <div class="cita reveal">
+        <span class="cita-num">02</span>
+        <span class="cita-text">Todavía no salió la lista oficial.</span>
+      </div>
+      <div class="cita reveal">
+        <span class="cita-num">03</span>
+        <span class="cita-text">Preguntale al delegado porque nosotros no tenemos esa info.</span>
+      </div>
+      <div class="cita reveal">
+        <span class="cita-num">04</span>
+        <span class="cita-text">La AUF no actualizó el documento todavía.</span>
+      </div>
+      <div class="cita reveal">
+        <span class="cita-num">05</span>
+        <span class="cita-text">Si no conocés a alguien adentro, no te enterás.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ METODOLOGÍA ============ -->
+<section class="metodo">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="section-num">·· FUENTE</span>
+      <h2 class="section-title">Cómo lo<br>investigamos.</h2>
+      <span class="section-meta">Metodología</span>
+    </div>
+
+    <div class="metodo-grid">
+      <div class="metodo-card reveal">
+        <div class="metodo-icon">01</div>
+        <p class="metodo-title">Observación directa en entornos de prensa deportiva y organización de partidos.</p>
+      </div>
+      <div class="metodo-card reveal">
+        <div class="metodo-icon">02</div>
+        <p class="metodo-title">Conversaciones informales con periodistas y delegados del medio.</p>
+      </div>
+      <div class="metodo-card reveal">
+        <div class="metodo-icon">03</div>
+        <p class="metodo-title">Encuestas exploratorias realizadas para el proyecto.</p>
+      </div>
+      <div class="metodo-card reveal">
+        <div class="metodo-icon">04</div>
+        <p class="metodo-title">Análisis de procesos comunicacionales en clubes uruguayos de Primera División.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BENCHMARK ============ -->
+<section class="benchmark">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="section-num">03 — COMPETENCIA</span>
+      <h2 class="section-title">Benchmarking<br>de plataformas.</h2>
+      <span class="section-meta">3 referentes · 3 ejes</span>
+    </div>
+
+    <p style="font-family:'Fraunces',serif;font-style:italic;font-size:1.2rem;line-height:1.45;color:var(--chalk-dim);max-width:780px;margin-bottom:60px" class="reveal">
+      Identificamos cuáles serían las apps con las que se haría la comparación. Tres aproximaciones distintas al mismo problema: gestión deportiva.
+    </p>
+
+    <div class="apps-row">
+      <div class="app-card reveal">
+        <div class="app-logo fubb">FUBB</div>
+        <h3 class="app-name">FUBB</h3>
+        <p class="app-desc">App oficial de la Federación Uruguaya de Basketball para los hinchas. Permite seguir partidos en vivo, ver resultados y clasificaciones, consultar estadísticas y recibir notificaciones de cambios de fecha, inicio y fin de los encuentros.</p>
+        <span class="app-tag">App oficial · Hinchas</span>
+      </div>
+      <div class="app-card reveal">
+        <div class="app-logo comet">CMT</div>
+        <h3 class="app-name">COMET</h3>
+        <p class="app-desc">Plataforma de gestión deportiva que usan clubes, árbitros y dirigentes. Sirve para administrar todo lo formal de las competiciones: cargar alineaciones y uniformes, gestionar planillas, registrar eventos del partido en tiempo real y manejar datos de jugadores e inscripciones.</p>
+        <span class="app-tag">Plataforma · Profesional</span>
+      </div>
+      <div class="app-card reveal">
+        <div class="app-logo wpp">WPP</div>
+        <h3 class="app-name">El proceso de hoy</h3>
+        <p class="app-desc">Hoy en día, el proceso para comunicarse entre trabajadores en las transmisiones de AUF, es por medio de WhatsApp. Es ahí mismo también donde se registran las tareas hechas y las aún restantes, además de complementarlo luego en un documento de google sheets.</p>
+        <span class="app-tag">Workaround · Informal</span>
+      </div>
+    </div>
+
+    <!-- Eje 1: NAVEGACIÓN -->
+    <div class="compare-block reveal">
+      <div class="compare-head">
+        <span class="kicker" style="color:var(--signal)">EJE 01</span>
+        <h3 class="compare-axis">Navegación<em> · cantidad de pasos</em></h3>
+        <p class="compare-desc">¿Cuántas acciones necesita el usuario para completar la tarea principal?</p>
+      </div>
+      <table class="compare-table">
+        <thead>
+          <tr><th></th><th>FUBB</th><th>COMET</th><th>Proceso actual</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="row-label">Cantidad de pasos</td>
+            <td><span class="cell-status"><span class="dot dot-warn"></span>Medio</span><br>8 pasos</td>
+            <td><span class="cell-status"><span class="dot dot-warn"></span>En análisis</span><br>En proceso de investigación</td>
+            <td><span class="cell-status"><span class="dot dot-good"></span>Inmediato</span><br>1 paso (mensaje)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Eje 2: VOCABULARIO -->
+    <div class="compare-block reveal">
+      <div class="compare-head">
+        <span class="kicker" style="color:var(--signal)">EJE 02</span>
+        <h3 class="compare-axis">Vocabulario<em> · claridad de las palabras</em></h3>
+        <p class="compare-desc">Las palabras de los botones y títulos, ¿permiten llevar adelante la tarea sin confusión?</p>
+      </div>
+      <table class="compare-table">
+        <thead>
+          <tr><th></th><th>FUBB</th><th>COMET</th><th>Proceso actual</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="row-label">Cumple objetivos</td>
+            <td><span class="cell-status"><span class="dot dot-good"></span>Sí</span><br>Se pueden llevar los partidos adelante.</td>
+            <td><span class="cell-status"><span class="dot dot-warn"></span>Parcial</span><br>Sí, pero no se ajusta a las funcionalidades web.</td>
+            <td><span class="cell-status"><span class="dot dot-warn"></span>Desorganizado</span><br>Más desorganizadamente, pero sí.</td>
+          </tr>
+          <tr>
+            <td class="row-label">Errores menores</td>
+            <td>Los jugadores están precargados, no se suman.</td>
+            <td>Sí, y con datos relevantes del jugador.</td>
+            <td>Hay desorganización, ya que se trata de un chat de WhatsApp.</td>
+          </tr>
+          <tr>
+            <td class="row-label">Errores mayores</td>
+            <td>No se registró.</td>
+            <td>No se registró.</td>
+            <td><span class="cell-status"><span class="dot dot-bad"></span>Sí</span><br>Puede pasar que se caiga la app o el celular y quedás aislado.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Eje 3: DISEÑO -->
+    <div class="compare-block reveal">
+      <div class="compare-head">
+        <span class="kicker" style="color:var(--signal)">EJE 03</span>
+        <h3 class="compare-axis">Diseño<em> · ocupación del espacio</em></h3>
+        <p class="compare-desc">Distribución de los elementos y proporción visual en relación al espacio.</p>
+      </div>
+      <table class="compare-table">
+        <thead>
+          <tr><th></th><th>FUBB</th><th>COMET</th><th>Proceso actual</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="row-label">Limpio · deja aire</td>
+            <td><span class="cell-status"><span class="dot dot-warn"></span>Parcial</span><br>Más no que sí.</td>
+            <td><span class="cell-status"><span class="dot dot-good"></span>Sí</span></td>
+            <td><span class="cell-status"><span class="dot dot-good"></span>Sí</span></td>
+          </tr>
+          <tr>
+            <td class="row-label">Balanceado</td>
+            <td><span class="cell-status"><span class="dot dot-good"></span>Sí</span></td>
+            <td><span class="cell-status"><span class="dot dot-good"></span>Sí</span></td>
+            <td><span class="cell-status"><span class="dot dot-good"></span>Sí</span></td>
+          </tr>
+          <tr>
+            <td class="row-label">Lleno · mal proporcionado</td>
+            <td><span class="cell-status"><span class="dot dot-good"></span>No</span></td>
+            <td><span class="cell-status"><span class="dot dot-good"></span>No</span></td>
+            <td><span class="cell-status"><span class="dot dot-good"></span>No</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONCLUSIONES ============ -->
+<section class="conclusiones">
+  <div class="container">
+    <div class="section-head reveal" style="border-bottom-color:var(--line-strong)">
+      <span class="section-num" style="color:var(--yellow)">·· VEREDICTO</span>
+      <h2 class="section-title" style="color:var(--chalk)">Conclusiones<br>del benchmark.</h2>
+      <span class="section-meta" style="color:var(--chalk-dim);opacity:.6">Fortalezas vs Debilidades</span>
+    </div>
+
+    <div class="conc-grid">
+      <div class="conc-col">
+        <div class="conc-app reveal">
+          <h4 class="conc-app-name">FUBB</h4>
+          <div class="conc-row"><span class="conc-label">Fortaleza</span><span class="conc-text">Tiene un sistema de utilidad claro y todo unificado por el mismo sistema.</span></div>
+          <div class="conc-row"><span class="conc-label">Debilidad</span><span class="conc-text">El mismo sistema unificado limita la flexibilidad de uso en distintos contextos.</span></div>
+        </div>
+        <div class="conc-app reveal">
+          <h4 class="conc-app-name">COMET</h4>
+          <div class="conc-row"><span class="conc-label">Fortaleza</span><span class="conc-text">Es una app calificada y de mucho tiempo en el rubro.</span></div>
+          <div class="conc-row"><span class="conc-label">Debilidad</span><span class="conc-text">Es privada y tiene cierta demora.</span></div>
+        </div>
+      </div>
+      <div class="conc-col">
+        <div class="conc-app reveal">
+          <h4 class="conc-app-name">Proceso actual</h4>
+          <div class="conc-row"><span class="conc-label">Fortaleza</span><span class="conc-text">Inmediatez asegurada en el proceso de aviso de las cosas.</span></div>
+          <div class="conc-row"><span class="conc-label">Debilidad</span><span class="conc-text">Desorganización total en cuanto al cumplimiento y aviso de las tareas.</span></div>
+        </div>
+        <div class="conc-app reveal" style="background:var(--signal);color:var(--night-deep);border-color:var(--signal)">
+          <h4 class="conc-app-name" style="color:var(--night-deep)">→ Oportunidad</h4>
+          <p style="font-family:'Fraunces',serif;font-size:1.05rem;line-height:1.4;font-weight:500">Hay espacio para una plataforma que combine la inmediatez del proceso actual con la estructura formal de COMET y la claridad de FUBB.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STAKEHOLDERS ============ -->
+<section class="stakeholders">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="section-num">04 — MAPA</span>
+      <h2 class="section-title">El ecosistema<br>completo.</h2>
+      <span class="section-meta">Actores e impactos</span>
+    </div>
+
+    <p class="stake-intro reveal">
+      No hay una plataforma centralizada que digitalice y trazabilice este proceso. El resultado es un sistema donde cada actor depende de mensajes, llamadas y favores informales.
+    </p>
+
+    <div class="stake-map reveal">
+      <div class="stake-map-title">Mapa de actores</div>
+      <div class="stake-map-sub">Quién habla con quién en un partido de AUF</div>
+
+      <div class="stake-nodes">
+        <div class="node node-conmebol">CONMEBOL</div>
+        <div class="node node-jefes">Jefes de Prensa</div>
+        <div class="node node-omtv">OMTV's</div>
+        <div class="node node-arbitros">Árbitros</div>
+        <div class="node node-medios">Medios de Prensa</div>
+        <div class="node node-delegados">Delegados</div>
+      </div>
+
+      <div class="stake-flow">
+        <strong>→ Flujos detectados:</strong> Jefes de Prensa <strong>↔</strong> OMTV's <em>(por WhatsApp)</em> · OMTV's <strong>↔</strong> Tenfield <em>(por WhatsApp)</em> · Árbitros <strong>→</strong> Delegados <em>(presencial + WhatsApp)</em> · Delegados <strong>↔</strong> Clubes <em>(formularios en papel)</em> · CONMEBOL <strong>→</strong> Jefes de Prensa <em>(manuales en PDF)</em>
+      </div>
+    </div>
+
+    <div class="kicker reveal" style="color:var(--signal);margin-bottom:20px">Impacto emocional por actor</div>
+    <div class="impact-grid">
+      <div class="impact-card reveal">
+        <div class="impact-actor">Oficial de medios</div>
+        <p class="impact-pain">Estrés por no tener los 11 confirmados a tiempo antes del partido. Cansancio mental por revisar múltiples chats simultáneamente.</p>
+      </div>
+      <div class="impact-card reveal">
+        <div class="impact-actor">Jefe de prensa del club</div>
+        <p class="impact-pain">Agobio por responder los mismos mensajes en distintos canales. Presión por confirmar voceros sin saber quién va a hablar.</p>
+      </div>
+      <div class="impact-card reveal">
+        <div class="impact-actor">Prensa acreditada</div>
+        <p class="impact-pain">Incertidumbre sobre quién va a hablar antes y después del partido. Información tardía o contradictoria.</p>
+      </div>
+      <div class="impact-card reveal">
+        <div class="impact-actor">Organización AUF/CONMEBOL</div>
+        <p class="impact-pain">Imagen de improvisación frente a auspiciantes y medios internacionales. Tensiones entre clubes, prensa y oficiales del torneo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROTOPERSONAS ============ -->
+<section class="personas">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="section-num">05 — USUARIOS</span>
+      <h2 class="section-title">Las protopersonas.</h2>
+      <span class="section-meta">5 perfiles · 5 historias</span>
+    </div>
+
+    <p class="personas-intro reveal">
+      Cinco actores reales del ecosistema. Distintos roles, distintas frustraciones, una sola raíz: la falta de un sistema centralizado que respete el tiempo de todos.
+    </p>
+
+    <!-- PERSONA 1: ÁRBITRO -->
+    <div class="persona reveal">
+      <div class="persona-id">
+        <span class="persona-role">Protopersona 01 · Árbitro</span>
+        <h3 class="persona-name">Hernán<br><em>Motta</em></h3>
+        <div class="persona-data">
+          <span>Edad:</span> 30<br>
+          <span>Trabajo:</span> Árbitro AUF y complementario<br>
+          <span>Estudios:</span> Árbitro AUF<br>
+          <span>Vive en:</span> Cordón, Montevideo<br>
+          <span>Ingresos:</span> 18.000 UYU / partido<br>
+          <span>Personalidad:</span> Directo y poco flexible
+        </div>
+      </div>
+      <div class="persona-body">
+        <div class="persona-block">
+          <span class="block-label">Objetivo de vida</span>
+          <p class="block-text goal">"Ser juez de Primera División el mayor tiempo posible de su carrera. No sufrir la exposición del trabajo fuera de la cancha."</p>
+        </div>
+        <div class="persona-block">
+          <span class="block-label">Biografía</span>
+          <p class="block-text">Hernán trabaja como árbitro dentro de la AUF dirigiendo partidos oficiales, asegurando el cumplimiento de las reglas y el correcto desarrollo de cada encuentro. Vive en Montevideo y mantiene una rutina exigente que combina entrenamientos físicos, preparación técnica y disponibilidad constante.</p>
+        </div>
+        <div class="persona-block">
+          <span class="block-label">Frustraciones digitales</span>
+          <ul class="frustration-list">
+            <li>Que no exista un medio digital para poner los formularios.</li>
+            <li>No poder reservar hora digital en el gimnasio.</li>
+          </ul>
+        </div>
+        <div class="persona-block">
+          <span class="block-label">Apps más usadas</span>
+          <div class="apps-used">
+            <span class="app-chip">WhatsApp</span>
+            <span class="app-chip">X / Twitter</span>
+            <span class="app-chip">Facebook</span>
+            <span class="app-chip">Instagram</span>
+          </div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-bar"><div class="stat-bar-label">Apertura a nuevas tec.</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:80%"></div></div></div>
+          <div class="stat-bar"><div class="stat-bar-label">Conocimiento digital</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:75%"></div></div></div>
+          <div class="stat-bar"><div class="stat-bar-label">Influencia social</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:55%"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PERSONA 2: JEFE DE OMTVs -->
+    <div class="persona reveal">
+      <div class="persona-id">
+        <span class="persona-role">Protopersona 02 · Jefe de OMTVs</span>
+        <h3 class="persona-name">Martín<br><em>Echeverría</em></h3>
+        <div class="persona-data">
+          <span>Edad:</span> 47<br>
+          <span>Trabajo:</span> Jefe Oficial de Medios y Comunicación Institucional<br>
+          <span>Vive en:</span> Centro, MVD<br>
+          <span>Ingresos:</span> USD 4.500 / mes aprox<br>
+          <span>Personalidad:</span> Diplomático bajo presión
+        </div>
+      </div>
+      <div class="persona-body">
+        <div class="persona-block">
+          <span class="block-label">Objetivos de vida</span>
+          <p class="block-text goal">Modernizar la comunicación del fútbol uruguayo, posicionar internacionalmente la imagen institucional del fútbol local, y mantener relaciones sanas con prensa y clubes.</p>
+        </div>
+        <div class="persona-block">
+          <span class="block-label">Biografía</span>
+          <p class="block-text">Martín vive entre conferencias de prensa, partidos en el Estadio Centenario, grupos de WhatsApp explotando a las 2 AM y periodistas pidiendo acreditaciones "para ayer". Tiene una mezcla rara de diplomático, productor de TV y bombero emocional. Siempre impecable: traje oscuro, credencial colgando y un café que ya se enfrió hace una hora.</p>
+        </div>
+        <div class="persona-block">
+          <span class="block-label">Frustraciones digitales</span>
+          <ul class="frustration-list">
+            <li>Saturación constante de WhatsApp.</li>
+            <li>Información filtrada antes de tiempo en redes sociales.</li>
+            <li>Problemas técnicos en transmisiones en vivo.</li>
+            <li>Mala coordinación digital entre clubes y prensa.</li>
+            <li>Tener que responder urgencias las 24 horas.</li>
+            <li>Plataformas lentas para acreditaciones y gestión de prensa.</li>
+          </ul>
+        </div>
+        <div class="persona-block">
+          <span class="block-label">Apps más usadas</span>
+          <div class="apps-used">
+            <span class="app-chip">WhatsApp</span>
+            <span class="app-chip">X / Twitter</span>
+            <span class="app-chip">Outlook</span>
+            <span class="app-chip">Drive</span>
+          </div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-bar"><div class="stat-bar-label">Apertura a nuevas tec.</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:70%"></div></div></div>
+          <div class="stat-bar"><div class="stat-bar-label">Conocimiento digital</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:55%"></div></div></div>
+          <div class="stat-bar"><div class="stat-bar-label">Influencia social</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:90%"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PERSONA 3: JEFE DE PRENSA -->
+    <div class="persona reveal">
+      <div class="persona-id">
+        <span class="persona-role">Protopersona 03 · Jefe de Prensa</span>
+        <h3 class="persona-name">Gonzalo<br><em>Rodríguez</em></h3>
+        <div class="persona-data">
+          <span>Edad:</span> 35<br>
+          <span>Trabajo:</span> Jefe de Prensa<br>
+          <span>Estudios:</span> Comunicación<br>
+          <span>Vive en:</span> Punta Carretas<br>
+          <span>Ingresos:</span> 35.000 UYU<br>
+          <span>Personalidad:</span> Estricto consigo mismo y frontal
+        </div>
+      </div>
+      <div class="persona-body">
+        <div class="persona-block">
+          <span class="block-label">Objetivo de vida</span>
+          <p class="block-text goal">"Trabajar en el puesto, específicamente dentro del club del que es hincha."</p>
+        </div>
+        <div class="persona-block">
+          <span class="block-label">Biografía</span>
+          <p class="block-text">Gonzalo trabaja como jefe de prensa vinculado al ámbito deportivo. Se encarga de coordinar la comunicación entre clubes, periodistas y autoridades, especialmente en eventos y días de partido. Mantiene una rutina dinámica con jornadas extensas y gran uso de herramientas digitales y redes sociales.</p>
+        </div>
+        <div class="persona-block">
+          <span class="block-label">Frustraciones digitales</span>
+          <ul class="frustration-list">
+            <li>Que se filtre la información sin validación.</li>
+            <li>No poder actualizar la web de su equipo cuando quiere.</li>
+            <li>Que se caiga seguido el servidor de la web del equipo.</li>
+          </ul>
+        </div>
+        <div class="persona-block">
+          <span class="block-label">Apps más usadas</span>
+          <div class="apps-used">
+            <span class="app-chip">WhatsApp</span>
+            <span class="app-chip">X / Twitter</span>
+            <span class="app-chip">Instagram</span>
+          </div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-bar"><div class="stat-bar-label">Apertura a nuevas tec.</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:80%"></div></div></div>
+          <div class="stat-bar"><div class="stat-bar-label">Conocimiento digital</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:65%"></div></div></div>
+          <div class="stat-bar"><div class="stat-bar-label">Influencia social</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:45%"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PERSONA 4: PERIODISTA -->
+    <div class="persona reveal">
+      <div class="persona-id">
+        <span class="persona-role">Protopersona 04 · Periodista de transmisión oficial</span>
+        <h3 class="persona-name">Rodrigo<br><em>Fernández</em></h3>
+        <div class="persona-data">
+          <span>Edad:</span> 45<br>
+          <span>Trabajo:</span> Periodista<br>
+          <span>Estudios:</span> Comunicación<br>
+          <span>Vive en:</span> Punta Gorda<br>
+          <span>Personalidad:</span> Frontal y de decir lo que piensa
+        </div>
+      </div>
+      <div class="persona-body">
+        <div class="persona-block">
+          <span class="block-label">Objetivo de vida</span>
+          <p class="block-text goal">"Llegar a las transmisiones internacionales y no perder el control de lo que le pasa profesionalmente, en su vida."</p>
+        </div>
+        <div class="persona-block">
+          <span class="block-label">Biografía</span>
+          <p class="block-text">Rodrigo trabaja como periodista en la transmisión oficial de la AUF. Su labor se centra en la cobertura de partidos, entrevistas y generación de contenido en tiempo real para distintos medios y plataformas digitales. Vive en Montevideo y desarrolla una rutina marcada por la agenda deportiva, los traslados constantes y la necesidad de mantener una comunicación rápida y precisa.</p>
+        </div>
+        <div class="persona-block">
+          <span class="block-label">Frustraciones digitales</span>
+          <ul class="frustration-list">
+            <li>Que algo que diga fuera de aire, por error de producción, salga.</li>
+            <li>Errar con información en redes sociales y que la gente de los clubes grandes se lo haga saber.</li>
+            <li>Discutir por redes y que tome más repercusión de la que él cree.</li>
+          </ul>
+        </div>
+        <div class="persona-block">
+          <span class="block-label">Apps más usadas</span>
+          <div class="apps-used">
+            <span class="app-chip">WhatsApp</span>
+            <span class="app-chip">X / Twitter</span>
+            <span class="app-chip">Instagram</span>
+          </div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-bar"><div class="stat-bar-label">Apertura a nuevas tec.</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:85%"></div></div></div>
+          <div class="stat-bar"><div class="stat-bar-label">Conocimiento digital</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:60%"></div></div></div>
+          <div class="stat-bar"><div class="stat-bar-label">Influencia social</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:50%"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PERSONA 5: DELEGADO -->
+    <div class="persona reveal">
+      <div class="persona-id">
+        <span class="persona-role">Protopersona 05 · Delegado</span>
+        <h3 class="persona-name">Julio<br><em>Domínguez</em></h3>
+        <div class="persona-data">
+          <span>Edad:</span> 55<br>
+          <span>Trabajo:</span> Ferretero (delegado de Wanderers)<br>
+          <span>Vive en:</span> Prado<br>
+          <span>Ingresos:</span> 60.000 UYU<br>
+          <span>Personalidad:</span> Conocedor, leal al club
+        </div>
+      </div>
+      <div class="persona-body">
+        <div class="persona-block">
+          <span class="block-label">Objetivo de vida</span>
+          <p class="block-text goal">"Estar tranquilo con su familia y poder ayudar a su club, sin perder puntos."</p>
+        </div>
+        <div class="persona-block">
+          <span class="block-label">Biografía</span>
+          <p class="block-text">Julio se desempeña como delegado de Wanderers dentro de la AUF. Su trabajo consiste en coordinar aspectos organizativos y administrativos relacionados con los partidos, manteniendo contacto permanente con árbitros, oficiales y autoridades de la competencia. Cuenta con amplia experiencia en el ámbito deportivo, destacándose por su conocimiento de los reglamentos y su capacidad para resolver situaciones operativas durante los eventos.</p>
+        </div>
+        <div class="persona-block">
+          <span class="block-label">Frustraciones digitales</span>
+          <ul class="frustration-list">
+            <li>No entender cómo funcionan las cosas digitales, poco contacto en general.</li>
+            <li>Que ande lento el celular.</li>
+          </ul>
+        </div>
+        <div class="persona-block">
+          <span class="block-label">Apps más usadas</span>
+          <div class="apps-used">
+            <span class="app-chip">WhatsApp</span>
+            <span class="app-chip">X / Twitter</span>
+            <span class="app-chip">Facebook</span>
+          </div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-bar"><div class="stat-bar-label">Apertura a nuevas tec.</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:35%"></div></div></div>
+          <div class="stat-bar"><div class="stat-bar-label">Conocimiento digital</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:30%"></div></div></div>
+          <div class="stat-bar"><div class="stat-bar-label">Influencia social</div><div class="stat-bar-track"><div class="stat-bar-fill" style="width:60%"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CLOSING ============ -->
+<section class="closing">
+  <div class="closing-content">
+    <p class="closing-kicker">Y entonces...</p>
+    <h1 class="closing-title">
+      ¿Cuánto más vamos a<br>seguir jugando<br><em>de memoria?</em>
+    </h1>
+    <p class="closing-sub">
+      Una industria que mueve millones, que llena estadios, que tiene 5 millones de hinchas... operando con la misma infraestructura comunicacional de hace 30 años.
+    </p>
+
+    <div class="signature">
+      <span>Soluciones AUF · 2026</span>
+      <span>El backstage del fútbol uruguayo</span>
+      <span>↓ Fin del scroll</span>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Intersection observer para reveal animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 50);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -50px 0px' });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
